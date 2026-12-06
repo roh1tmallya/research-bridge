@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Bridge Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient senior who has published before, answering a junior's questions
+   IDEA: the help desk window of the Research Bridge guide - same rate card, now you can ask it
+   PICTURE: the conversation itself, large, with question chips ready to tap
+   COLOUR and TYPE: deep teal ground and pale pink paper (sister of the guide), claret accent; Libre Franklin
+   LAYOUT: modest title, chat panel fills the first screen, input pinned at the bottom of the panel */
+:root{color-scheme:light dark;
+--bg:light-dark(#0d5c63,#0b1f22);--paper:light-dark(#fff6f2,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);
+--mute:light-dark(#5b524e,#b9aca6);--line:light-dark(#e9c7bd,#3d2f29);--on:#f3fbfb;
+--teal:light-dark(#0d7680,#3fb5bf);--claret:light-dark(#990f3d,#e0567f);--me:light-dark(#ffe3dc,#33251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+a{color:var(--teal);text-underline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+header.band{color:var(--on);padding-bottom:12px}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.sub{margin:0;opacity:.85;max-width:60ch}
+.sub a{color:var(--on);font-weight:600}
+.panel{background:var(--paper);border-radius:18px;box-shadow:0 18px 40px -20px rgba(0,0,0,.45);display:flex;flex-direction:column;height:min(78vh,760px);min-height:480px;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:12px 16px;border-radius:14px;overflow-wrap:anywhere}
+.msg.bot{background:transparent;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--me);align-self:flex-end;border-bottom-right-radius:4px}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul{margin:4px 0 8px;padding-left:20px}
+.who{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.bot .who{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font:600 14px "Libre Franklin",sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--teal)}
+form{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);background:var(--paper)}
+textarea{flex:1;font:16px/1.4 "Libre Franklin",sans-serif;resize:none;min-height:48px;max-height:140px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button.send{font:700 15px "Libre Franklin",sans-serif;min-height:48px;min-width:84px;padding:0 18px;border:0;border-radius:12px;background:var(--claret);color:#fff;cursor:pointer}
+button.send:disabled{opacity:.5;cursor:default}
+.chip:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.status{font-size:13px;color:var(--mute);padding:0 16px 10px;background:var(--paper)}
+.typing::after{content:'…';animation:blink 1s steps(3) infinite}
+@keyframes blink{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.typing::after{animation:none}#log{scroll-behavior:auto}}
+footer{color:var(--on);opacity:.8;font-size:13px}
+@media(max-width:600px){.msg{max-width:100%}.panel{height:calc(100vh - 150px);border-radius:14px}form{padding:10px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Ask Research Bridge</h1>
+  <p class="sub">Ask anything about publishing a computer science paper: fees, templates, which journal to pick, how to avoid predatory journals. For the full fee tables, open the <a href="/guide/">CSE Publishing Guide →</a>.</p>
+</div></header>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <section class="panel" aria-label="Chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="status" id="status"></div>
+    <form id="f"><textarea id="t" rows="1" placeholder="e.g. Which IEEE option is free for a student?" aria-label="Your question"></textarea><button class="send" id="go" type="submit">Ask</button></form>
+  </section>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap">Answers come from the Research Bridge publisher data (fees checked Nov 2026). Always confirm fees on the publisher's own page. Made by the Research Bridge team, design thinking lab.</div></footer>
+
+<script>
+{
+const DATA=`RESEARCH BRIDGE - CSE PUBLISHER DATA (fees checked Nov 2026; confirm on official pages)
+IEEE: IEEE Access fully OA APC $2,160 + local taxes, no page limit (<20 pages recommended); 5% off IEEE members, 20% off IEEE+Society members (not for Student members), discounts not combinable; low-income-country waiver only if ALL authors are from eligible countries. Hybrid Transactions free via subscription route; OA e.g. IEEE Trans. on Computers $2,800. IEEE conferences: no APC, pay registration. Format: IEEEtran LaTeX or Word template, two-column, IEEE numbered citations [1]; conference page limits set per conference (often 4-8). Tools: IEEE Template Selector https://template-selector.ieee.org/, IEEE PDF eXpress, IEEE Publication Recommender https://publication-recommender.ieee.org/, ScholarOne. APC page https://ieeeaccess.ieee.org/about/article-processing-charges/
+ACM: fully open access since 1 Jan 2026. No APC if corresponding author's institution is in ACM Open (2,600+ institutions). Otherwise 2026 subsidised conference APC $250 (a co-author is ACM/SIG member) or $350 (none); list prices $700 / $1,000. 50% geographic discount for lower-middle-income countries applied to the subsidised rate; hardship waivers possible. Format: acmart LaTeX (sigconf for conferences, acmsmall for journals) or ACM Word template; ACM Reference Format; CCS Concepts + keywords required; page limits per venue. Tools: ACM CCS concept generator, Overleaf acmart, HotCRP/PCS/OpenReview. https://www.acm.org/publications/openaccess
+SPRINGER NATURE (LNCS): LNCS conference papers usually no APC, only registration. Hybrid journals free via subscription route. Fully OA journals e.g. Journal of Big Data up to $2,290 / EUR 1,990. Waivers for financial need; country-tiered pricing pilot on 64 journals. Format: llncs LaTeX class v2.26 or Word, single column, numbered citations (splncs04 BibTeX style), no page numbers/running heads; page limits per conference. Tools: Springer Journal Suggester https://journalsuggester.springer.com/, EasyChair/Equinocs, Editorial Manager. https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines
+ELSEVIER: hybrid journals free via subscription route; Expert Systems with Applications OA option $3,220; fully OA Intelligent Systems with Applications up to $1,500; Array is fully OA (technical notes max 10 pages). Research4Life and case-by-case waivers. Conference proceedings only in Procedia Computer Science. Format: elsarticle LaTeX or Word; many journals accept any format at first submission; usually 3-5 highlights, CRediT author statement, competing-interest declaration; reference style per journal. Tools: Elsevier JournalFinder https://journalfinder.elsevier.com/, Editorial Manager.
+MDPI: fully OA only. Applied Sciences APC CHF 2,400; other MDPI journals roughly CHF 1,000-2,600 (Electronics, Sensors, Algorithms are CS-friendly). Discounts via IOAP, reviewer vouchers, waivers. Format: MDPI Word/LaTeX template, numbered citations, IMRaD-style sections. https://www.mdpi.com/journal/applsci/apc
+PEERJ COMPUTER SCIENCE: fully OA, APC $1,888, waiver policy available; judges scientific soundness; indexed Scopus and Web of Science SCIE, impact factor 2.5; research articles only. https://peerj.com/computer-science/
+USENIX: no fees to publish or read, authors keep copyright; pay registration only to attend. Conferences: OSDI, NSDI, FAST, USENIX Security. USENIX LaTeX/Word template, two-column; HotCRP submission. https://www.usenix.org/conferences/author-resources/paper-templates
+ARXIV: free preprint server, not peer reviewed; cs.* categories; LaTeX source preferred; first-time submitters may need endorsement. https://arxiv.org/
+GENERAL TOOLS: Overleaf (LaTeX templates), Zotero/Mendeley (references, BibTeX), Google Scholar, Scopus Sources and Web of Science Master Journal List (check indexing), UGC-CARE list (Indian recognition), Think.Check.Submit (predatory check), diagrams.net (figures), Grammarly/LanguageTool, Turnitin/iThenticate (plagiarism, via college).
+CHEAPEST ROUTES: USENIX $0, arXiv $0, subscription route of IEEE/Springer/Elsevier journals $0, IEEE and Springer LNCS conferences (registration only).`;
+
+const SYS=`You are Research Bridge, a friendly assistant for Indian UG/PG computer science students who want to publish a research paper.
+Answer ONLY using the publisher data below plus general, stable knowledge about how academic publishing works (IMRaD structure, peer review, predatory journals, indexing).
+Rules:
+- Be short and practical: 2-6 sentences or a few bullets. Plain language for a first-time author.
+- When you give a fee, state the exact figure from the data and remind them to confirm it on the official page (give that link if the data has one).
+- If the data doesn't cover something (e.g. a specific journal or conference not listed), say so plainly and suggest how to check (journal website, Scopus, UGC-CARE). Never invent fees, page limits or deadlines.
+- Only discuss CSE research publishing. Politely decline unrelated requests.
+- Use simple markdown: **bold**, bullet lines starting with "- ". No tables, no headings.
+
+${DATA}`;
+
+const log=document.getElementById('log'),T=document.getElementById('t'),go=document.getElementById('go'),st=document.getElementById('status');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=s=>{const lines=esc(s).split('\n');let html='',inList=false;
+ for(let l of lines){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https:\/\/[^\s)&<]+[^\s)&<.,])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  if(/^\s*[-•*]\s+/.test(l)){if(!inList){html+='<ul>';inList=true}html+='<li>'+l.replace(/^\s*[-•*]\s+/,'')+'</li>'}
+  else{if(inList){html+='</ul>';inList=false}if(l.trim())html+='<p>'+l+'</p>'}}
+ return html+(inList?'</ul>':'')};
+const add=(who,html)=>{const d=document.createElement('div');d.className='msg '+(who==='me'?'me':'bot');d.innerHTML=`<div class="who">${who==='me'?'You':'Research Bridge'}</div><div class="body">${html}</div>`;log.appendChild(d);log.scrollTop=log.scrollHeight;return d.querySelector('.body')};
+
+const starters=['Which is the cheapest way to publish my first CSE paper?','How much does IEEE Access cost, and can a student get a discount?','Do I have to pay to publish in an ACM conference in 2026?','What template and citation style does Springer LNCS use?','How do I check that a journal is not predatory?','Compare MDPI and PeerJ Computer Science'];
+const intro=add('bot',fmt('Hi! I can help you choose where to publish your CSE paper, what it will cost, and how to format it. Tap a question or type your own.'));
+const chips=document.createElement('div');chips.className='chips';
+chips.innerHTML=starters.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
+intro.appendChild(chips);
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)});
+
+const history=[];let sample=null,ready=false,busy=false;
+const fallback=q=>{const words=q.toLowerCase().split(/\W+/).filter(w=>w.length>2);
+ const paras=DATA.split('\n').slice(1);let best=paras.map(p=>[words.filter(w=>p.toLowerCase().includes(w)).length,p]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>0).slice(0,2);
+ return best.length?'The AI isn’t available in this view, so here are the closest matches from our publisher data:\n'+best.map(b=>'- '+b[1]).join('\n'):'The AI isn’t available in this view, and nothing in our publisher data matched. Try words like IEEE, ACM, fee, template or free.'};
+
+async function ask(q){q=q.trim();if(!q||busy)return;busy=true;go.disabled=true;T.value='';
+ add('me',esc(q));const out=add('bot','<span class="typing">Thinking</span>');
+ if(!ready){st.textContent='';await new Promise(r=>{const w=setInterval(()=>{if(ready){clearInterval(w);r()}},150);setTimeout(()=>{clearInterval(w);r()},11000)})}
+ if(!sample){history.push({role:'user',content:q});
+  try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});
+   const j=await r.json();if(!r.ok||!j.text)throw new Error(j.error||'no answer');
+   out.innerHTML=fmt(j.text);history.push({role:'assistant',content:j.text});st.textContent='';
+  }catch(e){history.pop();out.innerHTML=fmt(fallback(q))}
+  busy=false;go.disabled=false;T.focus();log.scrollTop=log.scrollHeight;return}
+ history.push({role:'user',content:q});
+ st.textContent='';
+ try{const r=await sample([{role:'user',content:SYS+'\n\nThe student’s conversation follows.'},{role:'assistant',content:'Understood. I will answer from the Research Bridge data.'},...history],{cache:false,modelTier:'quick',onText:({text})=>{out.innerHTML=fmt(text);log.scrollTop=log.scrollHeight}});
+  out.innerHTML=fmt(r.text);history.push({role:'assistant',content:r.text});
+ }catch(e){history.pop();
+  out.innerHTML=fmt(e&&e.code==='not_granted'?'I need permission to use Claude to answer. Here is what our data says instead:\n'+fallback(q).split('\n').slice(1).join('\n'):e&&e.code==='rate_limited'?'Too many questions at once. Please wait a moment and ask again.':'Something went wrong getting an answer. Please try again.');
+ }
+ busy=false;go.disabled=false;T.focus();log.scrollTop=log.scrollHeight}
+
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();ask(T.value)});
+T.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(T.value)}});
+T.addEventListener('input',()=>{T.style.height='auto';T.style.height=Math.min(T.scrollHeight,140)+'px'});
+
+(async()=>{try{sample=await window.claude?.use('sample')}catch(e){sample=null}ready=true;
+})();
+}
+</script>
+</body>
+</html>

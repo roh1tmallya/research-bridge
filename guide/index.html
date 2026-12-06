@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSE Publishing Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk explaining what publishing really costs a CSE student
+   IDEA: a printed rate card + field guide pinned on the department notice board
+   PICTURE: the fee ladder - every route ranked from free to most expensive, free ones marked
+   COLOUR and TYPE: pale pink ground, ink, teal for free routes, claret for paid; Libre Franklin 800/400
+   LAYOUT: finding top-left, wide ladder, then publisher cards, tools table, checklist */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#271d19);--ink:light-dark(#1a1817,#f3e9e4);
+--mute:light-dark(#5b524e,#b9aca6);--line:light-dark(#e9c7bd,#3d2f29);
+--teal:light-dark(#0d7680,#3fb5bf);--claret:light-dark(#990f3d,#e0567f);--track:light-dark(#f6d2c8,#33251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:20px;margin:0;font-weight:800}
+.lede{font-size:17px;max-width:62ch;color:var(--mute);margin:0}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+nav a:hover,nav a:focus-visible{background:var(--track)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.kicker{font-weight:600;color:var(--claret);margin:0 0 10px;font-size:14px}
+.keyfacts{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.keyfacts li{padding-left:16px;border-left:3px solid var(--teal)}
+.keyfacts li.paid{border-color:var(--claret)}
+.ladder{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px}
+.ladder .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.row .nm{font-size:14px;line-height:1.25}.row .nm small{display:block;color:var(--mute);font-size:13px}
+.bar{height:14px;background:var(--track);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--claret);border-radius:7px;width:0;transition:width .8s ease}
+.row.free .bar i{background:var(--teal)}
+.row .v{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.free .v{color:var(--teal)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 20px}
+.chip{font:600 14px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input[type=search]{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 220px;max-width:360px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.pub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.pub header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--track);white-space:nowrap}
+.tag.free{color:var(--teal)}.tag.paid{color:var(--claret)}
+.pub .what{margin:0;color:var(--mute);font-size:15px}
+.pub h4{margin:6px 0 4px;font-size:14px;font-weight:800}
+.pub ul{margin:0;padding-left:18px}.pub li{margin:2px 0}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.empty{padding:24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px;display:none}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;background:var(--track)}
+.check{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.check label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal);flex:none}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.progress{font-weight:800;color:var(--teal)}
+footer{font-size:14px;color:var(--mute)}
+footer ul{padding-left:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<nav class="scroll" aria-label="Sections"><a href="#fees">Fees</a><a href="#publishers">Publishers</a><a href="#tools">Tools</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a><a href="/assistant/" style="background:var(--teal);color:#fff">Ask the AI assistant →</a></nav>
+
+<section class="band" id="fees"><div class="wrap top">
+  <div>
+    <p class="kicker">Research Bridge · CSE publishing guide</p>
+    <h1>You can publish a CSE paper for free. Open access costs up to $3,220.</h1>
+    <p class="lede">The fee you pay depends on the route you pick, not on the publisher's name. This page lists the open-access fees (APCs), formatting rules and tools for the main computer science publishers.</p>
+    <ul class="keyfacts">
+      <li><b>Free to publish:</b> USENIX conferences, arXiv preprints, and the standard subscription route in IEEE, Springer and Elsevier journals.</li>
+      <li><b>Conferences (IEEE, Springer LNCS):</b> usually no APC. You pay the conference registration fee instead.</li>
+      <li class="paid"><b>Open access journals:</b> you pay an APC after acceptance. Ask about discounts for IEEE members, lower-income countries and institutional deals.</li>
+    </ul>
+  </div>
+  <figure class="ladder" style="margin:0" aria-label="Fee ladder: cost to publish one paper open access">
+    <div class="cap"><b>Cost to publish one paper, open access</b><span>US$, list price · checked Nov 2026</span></div>
+    <div id="ladder"></div>
+    <p class="note">MDPI charges in Swiss francs; its bar is drawn at about US$2,900 (CHF 2,400) for comparison. ACM shows the 2026 non-member price for authors whose institution isn't in ACM Open; ACM/SIG members pay $250.</p>
+  </figure>
+</div></section>
+
+<section class="band" id="publishers" style="padding-top:0"><div class="wrap">
+  <h2>Publishers, one card each</h2>
+  <p class="lede">Each card covers the fees, the formatting rules and the tools to use. Always confirm the fee on the journal's own page before you submit.</p>
+  <div class="controls" role="group" aria-label="Filter publishers">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="free" aria-pressed="false">Has a free route</button>
+    <button class="chip" data-f="journal" aria-pressed="false">Journals</button>
+    <button class="chip" data-f="conference" aria-pressed="false">Conferences</button>
+    <input type="search" id="q" placeholder="Search: LaTeX, waiver, IEEE…" aria-label="Search publishers">
+  </div>
+  <div class="grid" id="cards"></div>
+  <p class="empty" id="empty">No publisher matches that search. Try "template" or "free".</p>
+</div></section>
+
+<section class="band" id="tools" style="padding-top:0"><div class="wrap">
+  <h2>Tools that work with every publisher</h2>
+  <p class="lede">Most are free. Your college library may give you access to the paid ones.</p>
+  <div style="margin-top:16px"><table class="stack"><thead><tr><th>Tool</th><th>Use it to</th><th>Cost</th></tr></thead><tbody id="toolrows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="checklist" style="padding-top:0"><div class="wrap">
+  <h2>Before you hit submit <span class="progress" id="prog"></span></h2>
+  <p class="lede">Tick each step off as you go. Your ticks are saved in this browser only.</p>
+  <ul class="check" id="check"></ul>
+</div></section>
+
+<footer class="band" id="sources" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:22px">Sources</h2>
+  <p>Fees were checked in November 2026 on the official pages below. Fees change every year, so check the journal's own page before you pay.</p>
+  <ul id="src"></ul>
+  <p>Made by the Research Bridge team as a design thinking lab project.</p>
+</div></footer>
+
+<script>
+{
+const ladder=[
+ {n:'USENIX conferences',s:'Free to publish and read',usd:0,v:'$0',free:1},
+ {n:'arXiv preprint',s:'No peer review',usd:0,v:'$0',free:1},
+ {n:'ACM conference paper',s:'2026 price, non-member',usd:350,v:'$350'},
+ {n:'Elsevier · Intelligent Systems with Applications',s:'Fully open access',usd:1500,v:'≤ $1,500'},
+ {n:'PeerJ Computer Science',s:'Fully open access',usd:1888,v:'$1,888'},
+ {n:'IEEE Access',s:'Fully open access',usd:2160,v:'$2,160'},
+ {n:'Springer · Journal of Big Data',s:'Fully open access',usd:2290,v:'$2,290'},
+ {n:'MDPI · Applied Sciences',s:'Fully open access',usd:2900,v:'CHF 2,400'},
+ {n:'IEEE Trans. on Computers',s:'Hybrid, open-access option',usd:2800,v:'$2,800'},
+ {n:'Elsevier · Expert Systems with Applications',s:'Hybrid, open-access option',usd:3220,v:'$3,220'}
+].sort((a,b)=>a.usd-b.usd);
+const max=3220;
+const L=document.getElementById('ladder');
+L.innerHTML=ladder.map(r=>`<div class="row${r.free?' free':''}"><div class="nm">${r.n}<small>${r.s}</small></div><div class="bar"><i data-w="${Math.max(r.usd/max*100,r.usd?0:1.5)}"></i></div><div class="v">${r.v}</div></div>`).join('');
+requestAnimationFrame(()=>requestAnimationFrame(()=>L.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
+
+const pubs=[
+ {name:'IEEE',kind:['journal','conference'],free:1,tag:'Free route + paid OA',
+  what:'The biggest publisher for CS, ECE and networking. Main venues are IEEE Access, the IEEE Transactions and thousands of IEEE conferences.',
+  fees:['IEEE Access (fully open access): $2,160 plus local taxes, with no page limit (under 20 pages recommended).','Discounts: 5% for IEEE members, 20% for IEEE members who are also Society members. Student members don’t get the Society discount. Discounts can’t be combined.','Low-income-country waiver applies only if all authors are from an eligible country.','Hybrid Transactions: free on the subscription route; open access costs $2,800 for IEEE Trans. on Computers (2026 list).','IEEE conferences: no APC, but you pay the conference registration fee.'],
+  format:['Template: IEEEtran LaTeX class or the IEEE Word template, two columns.','Citations: IEEE numbered style [1], [2] in order of appearance.','Conference page limits are set by each conference (often 4–8 pages), so check the call for papers.'],
+  tools:['IEEE Template Selector for the right template','IEEE PDF eXpress to check your final conference PDF','IEEE Publication Recommender to find a matching journal','ScholarOne Manuscripts for journal submission'],
+  links:[['APC page','https://ieeeaccess.ieee.org/about/article-processing-charges/'],['Templates','https://template-selector.ieee.org/'],['Author Center','https://journals.ieeeauthorcenter.ieee.org/'],['Journal finder','https://publication-recommender.ieee.org/']]},
+ {name:'ACM',kind:['journal','conference'],free:0,tag:'Paid unless ACM Open',
+  what:'The main society for computer science. It runs conferences such as CHI and SIGCOMM and the ACM Transactions journals. Since 1 January 2026 everything ACM publishes is open access.',
+  fees:['Free if the corresponding author’s institution is in ACM Open (2,600+ institutions). Check whether your college is on the list.','Otherwise, 2026 conference subsidy: $250 if a co-author is an ACM/SIG member, $350 if no co-author is. List prices are $700 and $1,000.','A 50% geographic discount applies to lower-middle-income countries and is taken off the subsidised rate. Hardship waivers are also possible.'],
+  format:['Template: acmart LaTeX class (sigconf for conferences, acmsmall for journals) or the ACM Word template.','Citations: ACM Reference Format.','Include CCS Concepts and keywords. Page limits are set by each venue.'],
+  tools:['ACM CCS concept generator in the ACM Digital Library','acmart template on Overleaf','HotCRP, PCS or OpenReview, depending on the conference'],
+  links:[['Open access & APCs','https://www.acm.org/publications/openaccess'],['Waivers','https://www.acm.org/publications/policies/policy-on-geographic-apc-waivers-and-discounts'],['Templates','https://www.acm.org/publications/proceedings-template']]},
+ {name:'Springer Nature (LNCS)',kind:['journal','conference'],free:1,tag:'Free route + paid OA',
+  what:'Publishes Lecture Notes in Computer Science (LNCS), which many conferences, including Indian ones, use for their proceedings. Also publishes SpringerOpen journals.',
+  fees:['LNCS conference papers: usually no APC, only the conference registration fee.','Hybrid journals: free on the subscription route.','Fully open-access journals, e.g. Journal of Big Data: up to $2,290 / €1,990.','Waivers for financial need, plus a country-tiered pricing pilot on 64 journals.'],
+  format:['Template: llncs LaTeX class (v2.26) or the Springer Word template, single column.','Citations: numbered, with the splncs04 BibTeX style.','No page numbers or running heads, since Springer adds them. Page limits are set by each conference.'],
+  tools:['llncs class on Overleaf / CTAN','Springer Journal Suggester','EasyChair or Equinocs for conferences, Editorial Manager for journals'],
+  links:[['LNCS guidelines','https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines'],['Journal Suggester','https://journalsuggester.springer.com/'],['Pricing FAQ','https://www.springernature.com/gp/open-science/journals-books/journal-pricing-faqs']]},
+ {name:'Elsevier',kind:['journal','conference'],free:1,tag:'Free route + paid OA',
+  what:'Runs ScienceDirect and many top CS journals, such as Expert Systems with Applications and Array. Conference proceedings go only to Procedia Computer Science.',
+  fees:['Hybrid journals: free on the subscription route.','Open access option in Expert Systems with Applications: $3,220.','Fully open-access CS journals: Intelligent Systems with Applications up to $1,500.','Research4Life waivers and case-by-case waivers are available.'],
+  format:['Template: elsarticle LaTeX class or Word. Many journals accept any format for the first submission.','Usually needs 3–5 highlights, a CRediT author statement and a competing-interest declaration.','Reference style depends on the journal. Array technical notes are limited to 10 pages.'],
+  tools:['Elsevier JournalFinder to match your abstract to journals','elsarticle on Overleaf','Editorial Manager for submission'],
+  links:[['JournalFinder','https://journalfinder.elsevier.com/'],['OA pricing','https://www.elsevier.com/openaccesspricing'],['CS journals','https://www.elsevier.com/computerscience']]},
+ {name:'MDPI',kind:['journal'],free:0,tag:'Paid OA only',
+  what:'A fully open-access publisher. Its CS-friendly journals include Applied Sciences, Electronics, Sensors and Algorithms. It is quick to review, but every paper pays an APC.',
+  fees:['Applied Sciences: CHF 2,400 after acceptance.','Other MDPI journals range from about CHF 1,000 to 2,600.','Discounts through institutional programmes (IOAP), reviewer vouchers and waivers.'],
+  format:['Template: the MDPI Word or LaTeX template.','Citations: numbered [1].','Structure: Introduction, Materials and Methods, Results, Discussion, Conclusions.'],
+  tools:['MDPI layout templates','SuSy, MDPI’s submission system','MDPI Author Services (paid English editing)'],
+  links:[['Applied Sciences APC','https://www.mdpi.com/journal/applsci/apc'],['Templates','https://www.mdpi.com/authors/layout'],['APC info','https://www.mdpi.com/about/apc']]},
+ {name:'PeerJ Computer Science',kind:['journal'],free:0,tag:'Paid OA only',
+  what:'An open-access journal covering all of CS. It judges papers on scientific soundness, not novelty or hype, and is indexed in Scopus and Web of Science (impact factor 2.5).',
+  fees:['APC: $1,888.','A waiver policy is available.'],
+  format:['Takes research articles only.','Follow the PeerJ CS author instructions; a LaTeX template is available.'],
+  tools:['PeerJ submission portal'],
+  links:[['Journal','https://peerj.com/computer-science/'],['Pricing','https://peerj.com/benefits/reduced-cost-publishing']]},
+ {name:'USENIX',kind:['conference'],free:1,tag:'Always free',
+  what:'Runs top systems and security conferences such as OSDI, NSDI, FAST and USENIX Security. It never charges to publish or to read, and authors keep their copyright.',
+  fees:['$0 to publish and $0 to read.','You pay registration only if you attend the conference.'],
+  format:['Template: the USENIX LaTeX or Word template, two columns.','Page limits are set per conference.'],
+  tools:['HotCRP for submissions','USENIX paper templates'],
+  links:[['Templates','https://www.usenix.org/conferences/author-resources/paper-templates'],['Open access policy','https://www.usenix.org/about']]},
+ {name:'arXiv',kind:['preprint'],free:1,tag:'Always free',
+  what:'A free preprint server. Post your paper there to get it seen and timestamped before peer review or alongside it. It is not peer reviewed, so it doesn’t count as a journal publication.',
+  fees:['$0.'],
+  format:['LaTeX source is preferred, and PDF is accepted.','Pick a cs.* category, such as cs.LG or cs.CV.','First-time submitters may need an endorsement.'],
+  tools:['arXiv submission page'],
+  links:[['arXiv','https://arxiv.org/'],['CS categories','https://arxiv.org/archive/cs']]}
+];
+const sec=(t,a)=>`<h4>${t}</h4><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const C=document.getElementById('cards');
+C.innerHTML=pubs.map((p,i)=>`<article class="pub" data-i="${i}"><header><h3>${p.name}</h3><span class="tag ${p.free?'free':'paid'}">${p.tag}</span></header><p class="what">${p.what}</p>${sec('Fees (APC)',p.fees)}${sec('Formatting rules',p.format)}${sec('Tools',p.tools)}<div class="links">${p.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')}</div></article>`).join('');
+let filt='all';
+const apply=()=>{const q=document.getElementById('q').value.trim().toLowerCase();let shown=0;
+ C.querySelectorAll('.pub').forEach(el=>{const p=pubs[+el.dataset.i];
+  const okF=filt==='all'||(filt==='free'?p.free:p.kind.includes(filt));
+  const okQ=!q||el.textContent.toLowerCase().includes(q);
+  el.hidden=!(okF&&okQ);if(!el.hidden)shown++});
+ document.getElementById('empty').style.display=shown?'none':'block'};
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()}));
+document.getElementById('q').addEventListener('input',apply);
+
+const tools=[
+ ['<a href="https://www.overleaf.com/latex/templates" target="_blank" rel="noopener">Overleaf</a>','Write LaTeX online with ready IEEE, ACM, Springer and Elsevier templates','Free'],
+ ['<a href="https://www.zotero.org/" target="_blank" rel="noopener">Zotero</a> / <a href="https://www.mendeley.com/" target="_blank" rel="noopener">Mendeley</a>','Collect references and export BibTeX in any citation style','Free'],
+ ['<a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>','Search papers and copy citations','Free'],
+ ['<a href="https://www.scopus.com/sources" target="_blank" rel="noopener">Scopus Sources</a> / <a href="https://mjl.clarivate.com/" target="_blank" rel="noopener">Web of Science Master Journal List</a>','Check that a journal is really indexed','Free to search'],
+ ['<a href="https://ugccare.unipune.ac.in/" target="_blank" rel="noopener">UGC-CARE list</a>','Check that a journal is recognised for Indian academic credit','Free'],
+ ['<a href="https://thinkchecksubmit.org/" target="_blank" rel="noopener">Think. Check. Submit.</a>','A checklist for spotting predatory journals','Free'],
+ ['<a href="https://app.diagrams.net/" target="_blank" rel="noopener">diagrams.net</a>','Draw architecture diagrams and flowcharts for figures','Free'],
+ ['Grammarly / LanguageTool','Check grammar and clarity','Free tier'],
+ ['Turnitin / iThenticate','Check for plagiarism before you submit','Through your college']
+];
+document.getElementById('toolrows').innerHTML=tools.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td style="white-space:nowrap">${t[2]}</td></tr>`).join('');
+
+const steps=['Journal or conference is listed in Scopus, Web of Science or UGC-CARE','Fee (APC) and the free route are confirmed on the official page','Downloaded the venue’s own template (IEEEtran, acmart, llncs…)','Within the page limit, and the abstract follows the venue’s rules','References are in the venue’s citation style, exported from Zotero/Mendeley','Plagiarism check is done and the similarity score is low','All figures are readable in black and white','Every co-author has approved the final PDF','Submitting to one venue only, never two at once'];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('rb-check')||'[]')}catch(e){}
+const K=document.getElementById('check');
+K.innerHTML=steps.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"${saved.includes(i)?' checked':''}><span>${s}</span></label></li>`).join('');
+const prog=()=>{const n=K.querySelectorAll('input:checked').length;document.getElementById('prog').textContent=`${n}/${steps.length}`};
+K.addEventListener('change',()=>{const on=[...K.querySelectorAll('input:checked')].map(x=>+x.dataset.i);try{localStorage.setItem('rb-check',JSON.stringify(on))}catch(e){}prog()});
+prog();
+
+const src=[['IEEE Access APC','https://ieeeaccess.ieee.org/about/article-processing-charges/'],['IEEE 2026 APC list','https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/2026-07-30-IEEE-Article-Processing-Charges-List.pdf'],['ACM geographic waivers and 2026 APCs','https://www.acm.org/publications/policies/policy-on-geographic-apc-waivers-and-discounts'],['MDPI Applied Sciences APC','https://www.mdpi.com/journal/applsci/apc'],['PeerJ pricing','https://peerj.com/benefits/reduced-cost-publishing'],['Journal of Big Data (DOAJ)','https://doaj.org/toc/2196-1115'],['Intelligent Systems with Applications (DOAJ)','https://doaj.org/toc/2667-3053'],['Expert Systems with Applications (OpenAlex)','https://openalex.org/sources/s13144211'],['USENIX open access','https://www.usenix.org/'],['Springer llncs class','https://ctan.org/pkg/llncs']];
+document.getElementById('src').innerHTML=src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('');
+}
+</script>
+</body>
+</html>
